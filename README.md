@@ -71,6 +71,14 @@ The platform follows a **Medallion Architecture** split cleanly by a business cu
 ```text
 ecom-platform/
 ├── README.md
+├── screenshots/
+│   ├── ecom_batch_pipeline.png
+│   ├── ecom_streaming_session.png
+│   ├── spark_streaming_dag.png
+│   ├── yarn_cluster_finished_apps.png
+│   ├── hdfs_gold_fact_sales_partitions.png
+│   ├── hdfs_stream_orders_parquet.png
+│   └── hive_gold_revenue_query.png
 ├── docs/
 │   ├── data.md
 │   └── runbook.md
@@ -102,9 +110,33 @@ ecom-platform/
 
 ---
 
-## 4. How to Run & Verify
+## 4. Pipeline & Cluster Screenshots
 
-### 4.1 Verify Kafka Topic (`KFK-1`)
+### Orchestration (Apache Airflow)
+* **Batch Pipeline DAG (`ecom_batch_pipeline`):**
+  ![Airflow Batch Pipeline](screenshots/ecom_batch_pipeline.png)
+* **Streaming Session DAG (`ecom_streaming_session`):**
+  ![Airflow Streaming Session](screenshots/ecom_streaming_session.png)
+
+### Stream Processing & Resource Management (Spark & YARN)
+* **Spark Structured Streaming DAG:**
+  ![Spark Streaming DAG](screenshots/spark_streaming_dag.png)
+* **YARN ResourceManager Cluster & Finished Applications:**
+  ![YARN Finished Applications](screenshots/yarn_cluster_finished_apps.png)
+
+### Storage & Data Warehouse (HDFS & Hive)
+* **HDFS Gold Layer Partitions (`fact_sales`):**
+  ![HDFS Gold Partitions](screenshots/hdfs_gold_fact_sales_partitions.png)
+* **HDFS Streaming Parquet Files (`stream_orders`):**
+  ![HDFS Streaming Parquet](screenshots/hdfs_stream_orders_parquet.png)
+* **Hive Analytical Query (`ecom_gold.fact_sales`):**
+  ![Hive Revenue Query](screenshots/hive_gold_revenue_query.png)
+
+---
+
+## 5. How to Run & Verify
+
+### 5.1 Verify Kafka Topic (`KFK-1`)
 From a Kafka broker or container with Confluent/Kafka CLI tools:
 
 ```bash
@@ -114,7 +146,7 @@ kafka-topics --bootstrap-server kafka-broker-1:9092,kafka-broker-2:9092,kafka-br
 
 Expected configuration: `PartitionCount: 3` and `ReplicationFactor: 3`.
 
-### 4.2 Run & Re-run Batch Pipeline (`AF-2`, `DQ-1`, `DQ-2`)
+### 5.2 Run & Re-run Batch Pipeline (`AF-2`, `DQ-1`, `DQ-2`)
 1. Trigger `ecom_batch_pipeline` in Airflow (`http://localhost:8080`) for a historical date before `2018-08-01` (for example, `2017-11-20`):
    ```json
    {
@@ -132,7 +164,7 @@ Expected configuration: `PartitionCount: 3` and `ReplicationFactor: 3`.
    ```
 3. **Idempotency / Rerun Check (`DQ-2`):** Trigger `ecom_batch_pipeline` again with the exact same `business_date` and confirm the row count for `fact_sales` on that date remains unchanged (`234` rows for `2017-11-20`).
 
-### 4.3 Run Streaming Session & Checkpoint Recovery (`AF-3`, `KFK-4`, `KFK-6`)
+### 5.3 Run Streaming Session & Checkpoint Recovery (`AF-3`, `KFK-4`, `KFK-6`)
 1. Trigger `ecom_streaming_session` manually in Airflow with desired parameters, for example:
    ```json
    {
@@ -152,6 +184,7 @@ Expected configuration: `PartitionCount: 3` and `ReplicationFactor: 3`.
 
 ---
 
-## 5. Submission Hygiene
+## 6. Submission Hygiene
 
 Before committing to Git or creating `FirstName_LastName_EcomPlatform.zip`, ensure no raw dataset archives, Hadoop/Spark binaries, local warehouse/derby artifacts, or credentials/passwords are included in the repository.
+````[cite: 3, 4, 5, 6, 7, 8, 9, 11]
